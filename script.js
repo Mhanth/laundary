@@ -46,12 +46,30 @@ function renderServices() {
                 <div class="service-price">₹${service.price}</div>
             </div>
             <div class="service-actions">
-                <button class="btn btn-remove" onclick="removeFromCart(${service.id})">Remove Now</button>
-                <button class="btn btn-add" onclick="addToCart(${service.id})">Add Items</button>
+                <button id="remove-btn-${service.id}" class="btn btn-remove" onclick="removeFromCart(${service.id})">Remove Now</button>
+                <button id="add-btn-${service.id}" class="btn btn-add" onclick="addToCart(${service.id})">Add Items</button>
             </div>
         `;
         servicesList.appendChild(serviceItem);
+        // Set initial visibility based on whether item is already in cart
+        updateServiceButtons(service.id);
     });
+}
+
+// Update visibility of Add / Remove buttons for a specific service
+function updateServiceButtons(serviceId) {
+    const addBtn = document.getElementById(`add-btn-${serviceId}`);
+    const removeBtn = document.getElementById(`remove-btn-${serviceId}`);
+
+    const inCart = cart.find(item => item.id === serviceId);
+
+    if (inCart) {
+        if (addBtn) addBtn.style.display = 'none';
+        if (removeBtn) removeBtn.style.display = 'inline-block';
+    } else {
+        if (addBtn) addBtn.style.display = 'inline-block';
+        if (removeBtn) removeBtn.style.display = 'none';
+    }
 }
 
 // Add service to cart
@@ -65,6 +83,7 @@ function addToCart(serviceId) {
             cart.push({ ...service, quantity: 1 });
         }
         updateCartDisplay();
+        updateServiceButtons(serviceId);
         showNotification(`${service.name} added to cart!`);
     }
 }
@@ -81,6 +100,7 @@ function removeFromCart(serviceId) {
             cart = cart.filter(item => item.id !== serviceId);
         }
         updateCartDisplay();
+        updateServiceButtons(serviceId);
         showNotification(`${service.name} removed from cart!`);
     } else {
         showNotification('Item not in cart!', 'error');
